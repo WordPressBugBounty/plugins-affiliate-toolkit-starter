@@ -909,17 +909,25 @@ class atkp_endpoints {
 	}
 
 	function localSearch( $isfrontend = false ) {
-		$nounce = ATKPTools::get_post_parameter( 'request_nonce', 'string');
-
-		//if ( !wp_verify_nonce( $nounce, 'atkp-search-nonce' ) )
-		//   throw new Exception('Nonce invalid');
-
 		$type    = ATKPTools::get_post_parameter( 'type', 'string' );
 		$keyword = ATKPTools::get_post_parameter( 'keyword', 'string' );
 
 		if ( ! $isfrontend ) {
+			// Backend search returns drafts and edit links: editors only (SEC-1003).
+			if ( ! current_user_can( 'edit_posts' ) ) {
+				throw new Exception( 'Permission denied.' );
+			}
+
+			$nounce = ATKPTools::get_post_parameter( 'request_nonce', 'string' );
+			if ( ! wp_verify_nonce( $nounce, 'atkp-search-nonce' ) ) {
+				throw new Exception( 'Nonce expired. Please reload page.' );
+			}
+
 			if ( $type == '' ) {
 				throw new Exception( 'type is required' );
+			}
+			if ( ! in_array( $type, array( ATKP_PRODUCT_POSTTYPE, ATKP_LIST_POSTTYPE ), true ) ) {
+				throw new Exception( 'type not supported' );
 			}
 		} else {
 			if ( $type != ATKP_PRODUCT_POSTTYPE ) {
@@ -1021,6 +1029,11 @@ class atkp_endpoints {
 	}
 
 	function quickSearch( $searchType ) {
+
+		// Queries the shop APIs with the keys of the site: editors only (SEC-1003).
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			throw new Exception( 'Permission denied.' );
+		}
 
 		$nounce = ATKPTools::get_post_parameter( 'request_nonce', 'string' );
 

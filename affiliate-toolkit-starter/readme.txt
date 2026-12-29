@@ -1,9 +1,9 @@
-﻿=== affiliate-toolkit – Multi-Network Affiliate & Amazon Product Display ===
+=== affiliate-toolkit – Multi-Network Affiliate & Amazon Product Display ===
 Contributors: cservit 
 Tags: affiliate, amazon, ebay, awin, product display
 Requires at least: 5.6
 Tested up to: 7.1
-Stable tag: 3.9.4
+Stable tag: 3.9.6
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -396,6 +396,10 @@ After importing products, you can display them using the Gutenberg product box b
 
  
 == Changelog ==
+= 3.9.6 =
+*   SECURITY: The admin product search (atkp_search_local_products) could be used by every logged-in user, including subscribers. It returned stored products and lists including drafts, with title, image, shop and edit link, and its security token (nonce) check was switched off. It now requires a user who can edit posts, checks the token again and only searches products and lists. Thanks to kta1kri for the report.
+*   SECURITY: The shop searches of the product, list and import screens (products, departments, filters and browse nodes) checked the security token but not the user's permissions, so a logged-in user with the token could send searches to the shop APIs with the site's credentials. They now also require a user who can edit posts.
+
 = 3.9.5 =
 *   NEW: Shops, Products and Lists are the first entries of the affiliate-toolkit menu again. "Importsets" and "Redirects" (extensions Importset and Influencer) were listed above them and the menu opened the importsets; they now follow the product import.
 *   NEW: The sub shops in the shop selection (product, list, bulk import, shortcode generator, shop replacement) are indented below their main shop.
